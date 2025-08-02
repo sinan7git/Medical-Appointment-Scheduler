@@ -1,0 +1,145 @@
+{
+  "name": "Medical Appointment Scheduler",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "appointment",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "id": "webhook_node",
+      "webhookId": "appointment"
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/api/appointment-request",
+        "method": "POST",
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "patient_email",
+              "value": "={{$json[\"patient_email\"]}}"
+            },
+            {
+              "name": "patient_name",
+              "value": "={{$json[\"patient_name\"]}}"
+            },
+            {
+              "name": "symptoms",
+              "value": "={{$json[\"symptoms\"]}}"
+            },
+            {
+              "name": "preferred_date",
+              "value": "={{$json[\"preferred_date\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Call Python API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [450, 300],
+      "id": "http_request_node"
+    },
+    {
+      "parameters": {
+        "fromEmail": "sinanaslam7777@gmail.com",
+        "toEmail": "={{$node[\"Webhook\"].json[\"patient_email\"]}}",
+        "subject": "Appointment Request Received - Action Required",
+        "text": "={{$node[\"Call Python API\"].json[\"message\"]}}\\n\\nRequest ID: {{$node[\"Call Python API\"].json[\"request_id\"]}}\\n\\nPlease visit our portal to confirm your appointment slot.",
+        "options": {}
+      },
+      "name": "Send Email",
+     "type": "n8n-nodes-base.emailSend",
+     "typeVersion": 1,
+     "position": [650, 300],
+     "id": "email_send_node",
+     "credentials": {
+       "smtp": {
+         "id": "1",
+         "name": "SMTP Account"
+       }
+     }
+   },
+   {
+     "parameters": {
+       "values": {
+         "boolean": [],
+         "string": [
+           {
+             "name": "success",
+             "value": "true"
+           }
+         ],
+         "number": [
+           {
+             "name": "request_id",
+             "value": "={{$node[\"Call Python API\"].json[\"request_id\"]}}"
+           }
+         ]
+       },
+       "options": {}
+     },
+     "name": "Prepare Response",
+     "type": "n8n-nodes-base.set",
+     "typeVersion": 1,
+     "position": [850, 300],
+     "id": "set_node"
+   },
+   {
+     "parameters": {
+       "options": {}
+     },
+     "name": "Respond to Webhook",
+     "type": "n8n-nodes-base.respondToWebhook",
+     "typeVersion": 1,
+     "position": [1050, 300],
+     "id": "respond_node"
+   }
+ ],
+ "connections": {
+   "Webhook": {
+     "main": [
+       [
+         {
+           "node": "Call Python API",
+           "type": "main",
+           "index": 0
+         }
+       ]
+     ]
+   },
+   "Call Python API": {
+     "main": [
+       [
+         {
+           "node": "Send Email",
+           "type": "main",
+           "index": 0
+         },
+         {
+           "node": "Prepare Response",
+           "type": "main",
+           "index": 0
+         }
+       ]
+     ]
+   },
+   "Prepare Response": {
+     "main": [
+       [
+         {
+           "node": "Respond to Webhook",
+           "type": "main",
+           "index": 0
+         }
+       ]
+     ]
+   }
+ }
+}

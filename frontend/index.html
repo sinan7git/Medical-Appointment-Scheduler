@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Appointment Scheduler</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .slots-container {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .slot-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .slot-item:hover {
+            background-color: #e9ecef;
+            border-color: #007bff;
+        }
+        
+        .slot-item.selected {
+            background-color: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        
+        .doctor-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .slot-time {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        #responseMessage {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e3f2fd;
+            border-radius: 5px;
+            white-space: pre-line;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Book Medical Appointment</h1>
+        
+        <div id="alertContainer"></div>
+        
+        <form id="appointmentForm">
+            <div class="form-group">
+                <label for="patientName">Full Name *</label>
+                <input type="text" id="patientName" name="patientName" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="patientEmail">Email Address *</label>
+                <input type="email" id="patientEmail" name="patientEmail" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="symptoms">Describe Your Symptoms *</label>
+                <textarea id="symptoms" name="symptoms" 
+                    placeholder="Please describe your symptoms or reason for visit in detail..." 
+                    required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="preferredDate">Preferred Date (Optional)</label>
+                <input type="date" id="preferredDate" name="preferredDate">
+            </div>
+            
+            <button type="submit" id="submitButton">Request Appointment</button>
+        </form>
+        
+        <div id="responseContainer" style="display: none;">
+            <div id="responseMessage"></div>
+            <div id="slotsContainer" class="slots-container" style="display: none;">
+                <h3>Available Appointment Slots:</h3>
+                <div id="slotsList"></div>
+                <button id="confirmButton" style="display: none; margin-top: 20px;">
+                    Confirm Selected Appointment
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
